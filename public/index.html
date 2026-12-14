@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#1f2937">
+  <meta name="description" content="Jouez au Sudoku Retors, un Sudoku expert jouable hors ligne.">
+  <link rel="manifest" href="./manifest.json">
+  <link rel="stylesheet" href="./style.css">
+  <title>Sudoku Retors</title>
+</head>
+<body>
+  <header><h1>Sudoku Retors</h1><p>Un défi logique, à votre rythme.</p></header>
+  <main>
+    <section class="toolbar" aria-label="Commandes">
+      <button id="newGame" type="button">Nouvelle partie</button>
+      <button id="saveGame" type="button" class="secondary">Sauvegarder</button>
+      <span id="stats" role="status" aria-live="polite"></span>
+    </section>
+    <div id="grid" role="grid" aria-label="Grille de Sudoku"></div>
+    <p class="hint">Choisissez une case vide, puis un chiffre. Les indices d’origine sont verrouillés.</p>
+    <div id="numpad" aria-label="Choisir un chiffre"></div>
+  </main>
+  <script type="module" src="./app.js"></script>
+</body>
+</html>

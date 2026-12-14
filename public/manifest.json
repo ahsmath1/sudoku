@@ -1,0 +1,10 @@
+{
+  "name": "Sudoku Retors",
+  "short_name": "Sudoku",
+  "display": "standalone",
+  "start_url": "./",
+  "scope": "./",
+  "background_color": "#ffffff",
+  "theme_color": "#1f2937",
+  "orientation": "portrait"
+}
