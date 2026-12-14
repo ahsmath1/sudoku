@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="color-scheme" content="light dark">
+  <meta name="theme-color" content="#12222b">
+  <meta name="description" content="Sudoku Retors : grilles 9×9 symétriques de niveau expert, générées sur votre appareil. Fonctionne hors ligne.">
+  <link rel="icon" href="./favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="./apple-touch-icon.png">
+  <title>Sudoku Retors</title>
+</head>
+<body>
+  <header class="top">
+    <h1>Sudoku Retors</h1>
+    <div id="timer" role="timer" aria-label="Temps écoulé">00:00</div>
+  </header>
+  <main>
+    <p id="meta" class="meta"></p>
+    <p id="status" class="status" role="status" aria-live="polite"></p>
+
+    <div id="grid" role="grid" aria-label="Grille de Sudoku"></div>
+    <p class="print-only" id="printInfo"></p>
+
+    <div id="numpad" role="group" aria-label="Chiffres"></div>
+
+    <div class="tools" role="group" aria-label="Outils">
+      <button id="notes" type="button" aria-pressed="false">Notes</button>
+      <button id="undo" type="button">Annuler</button>
+      <button id="redo" type="button">Rétablir</button>
+      <button id="erase" type="button">Effacer</button>
+      <button id="hint" type="button">Indice</button>
+      <button id="check" type="button" aria-pressed="false">Vérifier</button>
+    </div>
+
+    <div class="actions">
+      <button id="newGame" type="button" class="primary">Nouvelle partie</button>
+    </div>
+
+    <details class="more">
+      <summary>Plus d’options</summary>
+      <div class="more-body">
+        <button id="copy" type="button">Copier la grille</button>
+        <button id="print" type="button">Imprimer</button>
+        <button id="export" type="button">Exporter 10 grilles</button>
+        <p id="stats" class="stats"></p>
+      </div>
+    </details>
+  </main>
+
+  <dialog id="win" aria-labelledby="winTitle">
+    <form method="dialog">
+      <h2 id="winTitle">Grille résolue</h2>
+      <p id="winText"></p>
+      <div class="dialog-actions">
+        <button id="winNew" type="submit" value="new" class="primary">Nouvelle partie</button>
+        <button type="submit" value="close">Fermer</button>
+      </div>
+    </form>
+  </dialog>
+
+  <script type="module" src="/src/main.js"></script>
+</body>
+</html>
