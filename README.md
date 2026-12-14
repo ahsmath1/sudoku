@@ -9,7 +9,7 @@ npm install
 npm run dev        # développement (http://localhost:5173)
 npm run build      # production dans dist/
 npm run preview    # tester le build (service worker actif)
-npm test           # vérifie le moteur (30 grilles) et la logique de jeu
+npm test           # vérifie le moteur (30 grilles), la logique de jeu et le PDF
 ```
 
 Node 18 ou plus récent.
@@ -46,7 +46,8 @@ Avec une symétrie de 180°, un nombre d'indices impair implique que la case cen
 - « Vérifier » (erreurs en rouge) et « Indice » (révèle une case)
 - Compteur de chiffres restants, chronomètre, sauvegarde automatique, meilleur temps sans indice
 - Grille suivante préparée à l'avance : « Nouvelle partie » est instantané
-- Copier la grille (81 caractères, `.` = case vide), imprimer (indices seuls), **exporter 10 grilles** en `.txt` (`grille;solution;indices;technique`)
+- Copier la grille (81 caractères, `.` = case vide), imprimer la grille en cours (indices seuls)
+- **Exporter ou imprimer des lots de grilles** : « Plus d'options → Exporter ou imprimer des grilles ». Vous choisissez le nombre de pages (1 à 25) ; chaque page A4 contient **4 grilles**. Option : ajouter les solutions à la fin. Le PDF est créé sur l'appareil, sans bibliothèque externe
 - Clavier : chiffres, flèches, Retour arrière, `N` (notes), `H` (indice)
 - Mode sombre automatique, accessible au clavier et aux lecteurs d'écran
 
@@ -59,6 +60,8 @@ src/engine/rater.js      résolution « humaine » et mesure de la difficulté
 src/engine/generator.js  génération symétrique + filtre Retors
 src/worker.js            Web Worker : génération hors du thread principal
 src/generator-client.js  façade Worker, repli sur le thread principal
+src/sheets.js            mise en page A4 (4 grilles par page), rendu SVG pour l'impression
+src/pdf.js               écriture du PDF (sans dépendance)
 src/game.js              état, saisie, notes, annulation, vérification (sans DOM)
 src/storage.js           sauvegarde locale avec validation stricte
 src/ui.js, main.js       rendu et événements

@@ -42,7 +42,7 @@
       <div class="more-body">
         <button id="copy" type="button">Copier la grille</button>
         <button id="print" type="button">Imprimer</button>
-        <button id="export" type="button">Exporter 10 grilles</button>
+        <button id="export" type="button">Exporter ou imprimer des grilles</button>
         <p id="stats" class="stats"></p>
       </div>
     </details>
@@ -58,6 +58,25 @@
       </div>
     </form>
   </dialog>
+
+  <dialog id="exportDialog" aria-labelledby="exportTitle">
+    <form id="exportForm" method="dialog">
+      <h2 id="exportTitle">Exporter des grilles</h2>
+      <p>Chaque page A4 contient 4 grilles Retors inédites.</p>
+      <label class="field" for="pages">Nombre de pages</label>
+      <input id="pages" type="number" min="1" max="25" step="1" value="1" inputmode="numeric">
+      <p id="pagesInfo" class="info"></p>
+      <label class="check"><input id="withSolutions" type="checkbox"> Ajouter les solutions à la fin</label>
+      <p id="exportStatus" class="status" role="status" aria-live="polite"></p>
+      <div class="dialog-actions">
+        <button id="exportPdf" type="button" class="primary">Télécharger le PDF</button>
+        <button id="exportPrint" type="button">Imprimer</button>
+        <button id="exportClose" type="button">Fermer</button>
+      </div>
+    </form>
+  </dialog>
+
+  <div id="printSheets" aria-hidden="true"></div>
 
   <script type="module" src="/src/main.js"></script>
 </body>

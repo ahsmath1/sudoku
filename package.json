@@ -10,7 +10,7 @@
     "start": "vite --host",
     "build": "vite build",
     "preview": "vite preview --host",
-    "test": "node scripts/test-engine.mjs 30 && node scripts/test-game.mjs",
+    "test": "node scripts/test-engine.mjs 30 && node scripts/test-game.mjs && node scripts/test-pdf.mjs",
     "icons": "python3 scripts/make-icons.py"
   },
   "devDependencies": {

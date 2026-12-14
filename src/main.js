@@ -7,6 +7,8 @@ import { createGenerator } from "./generator-client.js";
 import {
   clearNext, loadGame, loadNext, loadStats, saveGame, saveNext, saveStats,
 } from "./storage.js";
+import { buildPdf } from "./pdf.js";
+import { GRIDS_PER_PAGE, layoutPages, pageToSvg } from "./sheets.js";
 import { buildGrid, buildNumpad, render, renderNumpad } from "./ui.js";
 
 if (import.meta.env?.PROD) import("./pwa.js").catch(() => {});
@@ -198,31 +200,89 @@ async function copyPuzzle() {
   }
 }
 
-async function exportBatch(count = 10) {
-  if (busy) return;
-  setBusy(true);
+const MAX_PAGES = 25;
+const exportDialog = $("exportDialog"), pagesInput = $("pages"), withSolutions = $("withSolutions");
+const exportStatus = $("exportStatus");
+let exportToken = 0; // incrémenté à la fermeture du dialogue : abandonne une génération en cours
+
+function pagesWanted() {
+  const n = Math.floor(Number(pagesInput.value));
+  return Number.isFinite(n) ? Math.min(MAX_PAGES, Math.max(1, n)) : 1;
+}
+
+function updateExportInfo() {
+  const p = pagesWanted();
+  const plural = p > 1 ? "s" : "";
+  $("pagesInfo").textContent =
+    `${p * GRIDS_PER_PAGE} grilles sur ${p} page${plural}` +
+    (withSolutions.checked ? `, plus ${p} page${plural} de solutions.` : ".");
+}
+
+function setExporting(value) {
+  for (const el of [pagesInput, withSolutions, $("exportPdf"), $("exportPrint")]) el.disabled = value;
+  setBusy(value);
+}
+
+/** Génère les grilles du lot et les met en page ; retourne null en cas d'abandon ou d'erreur. */
+async function makeBatch() {
+  if (busy) { exportStatus.textContent = "Une génération est en cours, réessayez dans un instant."; return null; }
+  const token = exportToken;
+  const pages = pagesWanted();
+  pagesInput.value = String(pages);
+  updateExportInfo();
+  const total = pages * GRIDS_PER_PAGE;
+  setExporting(true);
   try {
-    const lines = ["# grille (. = vide);solution;indices;technique la plus avancée"];
-    for (let k = 1; k <= count; k++) {
-      say(`Génération de la grille ${k} sur ${count}…`);
-      const r = await generator.generate();
-      lines.push([r.puzzle.replace(/0/g, "."), r.solution, r.clueCount, techniqueLabel(r.hardest)].join(";"));
+    const grids = [];
+    for (let k = 1; k <= total; k++) {
+      exportStatus.textContent = `Génération de la grille ${k} sur ${total}…`;
+      const result = await generator.generate();
+      if (token !== exportToken) return null;
+      grids.push(result);
     }
-    const blob = new Blob([lines.join("\n") + "\n"], { type: "text/plain;charset=utf-8" });
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement("a");
-    a.href = url;
-    a.download = `sudoku-retors-${count}-grilles.txt`;
-    document.body.append(a);
-    a.click();
-    a.remove();
-    setTimeout(() => URL.revokeObjectURL(url), 10000);
-    say(`${count} grilles exportées.`, 4000);
+    return { grids, pages: layoutPages(grids, { solutions: withSolutions.checked }) };
   } catch (error) {
-    say(error.message || "L’export a échoué.");
+    exportStatus.textContent = error.message || "La génération a échoué.";
+    return null;
   } finally {
-    setBusy(false);
+    setExporting(false);
   }
+}
+
+async function exportPdf() {
+  const batch = await makeBatch();
+  if (!batch) return;
+  const bytes = buildPdf(batch.pages, { title: "Sudoku Retors" });
+  const url = URL.createObjectURL(new Blob([bytes], { type: "application/pdf" }));
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = `sudoku-retors-${pagesWanted()}-page${pagesWanted() > 1 ? "s" : ""}.pdf`;
+  document.body.append(a);
+  a.click();
+  a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 10000);
+  exportStatus.textContent = `PDF créé : ${batch.grids.length} grilles.`;
+}
+
+function clearBatchPrint() {
+  document.body.classList.remove("print-batch");
+  $("printSheets").replaceChildren();
+  document.getElementById("batchPageStyle")?.remove();
+}
+
+async function printBatch() {
+  const batch = await makeBatch();
+  if (!batch) return;
+  clearBatchPrint();
+  $("printSheets").innerHTML = batch.pages.map((ops) => `<div class="sheet">${pageToSvg(ops)}</div>`).join("");
+  const style = document.createElement("style");
+  style.id = "batchPageStyle";
+  style.textContent = "@page { size: A4 portrait; margin: 0; }";
+  document.head.append(style);
+  document.body.classList.add("print-batch");
+  exportDialog.close?.();
+  window.addEventListener("afterprint", clearBatchPrint, { once: true });
+  setTimeout(() => window.print(), 100);
 }
 
 /* ---------- événements ---------- */
@@ -238,14 +298,25 @@ $("redo").addEventListener("click", () => { if (state && redo(state)) afterChang
 $("erase").addEventListener("click", doErase);
 $("hint").addEventListener("click", doHint);
 $("copy").addEventListener("click", copyPuzzle);
-$("print").addEventListener("click", () => window.print());
-exportBtn.addEventListener("click", () => exportBatch(10));
+$("print").addEventListener("click", () => { clearBatchPrint(); window.print(); });
+exportBtn.addEventListener("click", () => {
+  exportStatus.textContent = "";
+  updateExportInfo();
+  openDialog(exportDialog);
+});
+$("exportForm").addEventListener("submit", (event) => event.preventDefault());
+pagesInput.addEventListener("input", updateExportInfo);
+withSolutions.addEventListener("change", updateExportInfo);
+$("exportPdf").addEventListener("click", exportPdf);
+$("exportPrint").addEventListener("click", printBatch);
+$("exportClose").addEventListener("click", () => exportDialog.close?.());
+exportDialog.addEventListener("close", () => { exportToken++; });
 $("win").addEventListener("close", () => {
   if ($("win").returnValue === "new") startNewGame({ confirmFirst: false });
 });
 
 document.addEventListener("keydown", (event) => {
-  if ($("win").open) return;
+  if ($("win").open || exportDialog.open) return; // saisie dans un dialogue : pas de chiffres dans la grille
   if (event.ctrlKey || event.metaKey) {
     if (event.key.toLowerCase() === "z") {
       event.preventDefault();

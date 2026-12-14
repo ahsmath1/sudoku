@@ -165,6 +165,18 @@ dialog p { margin: 0 0 1.1rem; }
 .dialog-actions { display: flex; gap: .5rem; flex-wrap: wrap; }
 
 .print-only { display: none; }
+#printSheets { display: none; }
+
+dialog .field { display: block; font-weight: 600; margin-bottom: .3rem; }
+dialog input[type="number"] {
+  font: inherit; color: var(--ink); background: var(--btn); border: 1px solid var(--btn-line);
+  border-radius: 10px; min-height: 2.75rem; width: 6rem; padding: .3rem .6rem;
+}
+dialog input[type="number"]:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+dialog .info { margin: .5rem 0 .9rem; color: var(--muted); font-size: .92rem; }
+dialog .check { display: flex; align-items: center; gap: .55rem; margin-bottom: .6rem; cursor: pointer; }
+dialog .check input { width: 1.2rem; height: 1.2rem; accent-color: var(--accent); }
+dialog .status { min-height: 1.4em; margin: 0 0 .8rem; }
 
 @media (max-width: 380px) {
   main { padding-inline: .35rem; }
@@ -188,4 +200,12 @@ dialog p { margin: 0 0 1.1rem; }
   .cell { background: #fff !important; box-shadow: none !important; }
   .cell:not(.given) .v, .cell .n { display: none; }
   .cell .v { font-size: 22pt; }
+
+  /* lot de feuilles : 4 grilles par page A4 */
+  body.print-batch .top, body.print-batch main, body.print-batch dialog { display: none !important; }
+  body.print-batch #printSheets { display: block; }
+  body.print-batch { padding: 0; background: #fff; }
+  .sheet { width: 210mm; height: 296mm; overflow: hidden; break-after: page; page-break-after: always; }
+  .sheet:last-child { break-after: auto; page-break-after: auto; }
+  .sheet svg { display: block; width: 100%; height: 100%; }
 }
